@@ -1,0 +1,32 @@
+{
+    "keyboard_name": "Leyden Jar V2 flash test",
+    "manufacturer": "mymakercorner",
+    "maintainer": "Rico",
+    "usb": {
+        "vid": "0x1209",
+        "pid": "0x0001",
+        "device_version": "0.0.1"
+    },
+    "board": "GENERIC_RP_RP2350B",
+    "processor": "RP2350",
+    "bootloader": "rp2350",
+    "features": {
+        "bootmagic": false,
+        "command": false,
+        "console": true,
+        "extrakey": false,
+        "mousekey": false,
+        "nkro": false
+    },
+    "matrix_size": {
+        "rows": 1,
+        "cols": 1
+    },
+    "layouts": {
+        "LAYOUT": {
+            "layout": [
+                {"matrix": [0, 0], "x": 0, "y": 0}
+            ]
+        }
+    }
+}
