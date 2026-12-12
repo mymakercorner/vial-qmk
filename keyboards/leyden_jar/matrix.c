@@ -32,7 +32,34 @@
 
 matrix_row_t s_previous_matrix[ROWS_PER_HAND];
 
+/*
+ * Optional key wired to a GPIO instead of the capacitive matrix (Leyden Jar V2: the push
+ * button of the J9 rotary encoder). It is active low with the internal pull-up, and shown
+ * at an unused position of the logical matrix, given by the keyboard's config.h:
+ *   LEYDEN_JAR_EXTRA_KEY_PIN, LEYDEN_JAR_EXTRA_KEY_ROW, LEYDEN_JAR_EXTRA_KEY_COL.
+ * Its bit replaces whatever the capacitive scan reports there, and QMK debounces it like
+ * the other keys. Like them, it is ignored while the keyboard is disabled by the
+ * diagnostic tool.
+ */
+#ifdef LEYDEN_JAR_EXTRA_KEY_PIN
+_Static_assert(LEYDEN_JAR_EXTRA_KEY_ROW < ROWS_PER_HAND, "LEYDEN_JAR_EXTRA_KEY_ROW out of the matrix");
+_Static_assert(LEYDEN_JAR_EXTRA_KEY_COL < MATRIX_COLS, "LEYDEN_JAR_EXTRA_KEY_COL out of the matrix");
+
+static void extra_key_scan(matrix_row_t current_matrix[]) {
+    const matrix_row_t mask = (matrix_row_t)1 << LEYDEN_JAR_EXTRA_KEY_COL;
+
+    if (gpio_read_pin(LEYDEN_JAR_EXTRA_KEY_PIN) == 0) {
+        current_matrix[LEYDEN_JAR_EXTRA_KEY_ROW] |= mask;
+    } else {
+        current_matrix[LEYDEN_JAR_EXTRA_KEY_ROW] &= ~mask;
+    }
+}
+#endif
+
 void matrix_init_custom(void) {
+#ifdef LEYDEN_JAR_EXTRA_KEY_PIN
+    gpio_set_pin_input_high(LEYDEN_JAR_EXTRA_KEY_PIN);
+#endif
     leyden_jar_init();
     leyden_jar_calibrate();
 
@@ -46,6 +73,9 @@ bool matrix_scan_custom(matrix_row_t current_matrix[]) {
 
     if (leyden_jar_is_enabled() == true) {
         leyden_jar_logical_matrix_scan(current_matrix);
+#ifdef LEYDEN_JAR_EXTRA_KEY_PIN
+        extra_key_scan(current_matrix);
+#endif
 
         for (int row = 0; row < ROWS_PER_HAND; row++) {
             if (s_previous_matrix[row] != current_matrix[row]) {
