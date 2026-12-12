@@ -28,6 +28,10 @@
 #undef RP_SPI_USE_SPI1
 #define RP_SPI_USE_SPI1 TRUE
 
+/* TFT backlight PWM on GP36 = slice 10, channel A */
+#undef RP_PWM_USE_PWM10
+#define RP_PWM_USE_PWM10 TRUE
+
 /* Leyden Jar V2 flash: 8 MB (P25Q64SH / W25Q64JV class). The EFL driver and the
    wear-leveling EEPROM (top of flash) use it; the ChibiOS RP2350 default is 4 MB. */
 #define RP_FLASH_SIZE (8U * 1024U * 1024U)

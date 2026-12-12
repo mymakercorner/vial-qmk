@@ -22,7 +22,8 @@
  *   - encoder: step count (+1 per clockwise step) and last direction;
  *   - encoder button: state and number of presses (as seen by the keymap, debounced);
  *   - capacitive matrix: enabled flag and DAC threshold of bin 0 (1023 = no matrix);
- *   - uptime, refreshed every second (shows the display and the SPI keep running).
+ *   - uptime, refreshed every second (shows the display and the SPI keep running), and the
+ *     backlight level (QMK backlight feature, PWM on GP36: BL_* keycodes or Vial's slider).
  *
  * The keymaps are JSON (no keymap.c), and the Leyden Jar code (ps2_glue.c) already uses
  * the _kb hooks, so this file uses the _user ones.
@@ -62,6 +63,7 @@ typedef struct {
     bool     matrix_enabled;
     uint16_t dac_threshold;
     uint32_t uptime_s;
+    uint8_t  bl_level; /* 0 when the backlight is off */
 } screen_state_t;
 
 static screen_state_t now;
@@ -176,8 +178,8 @@ static void draw_dynamic(void) {
         text(MARGIN_X, y_matrix, font_small, buf, 0, 0, 200);
     }
 
-    if (full_redraw || now.uptime_s != drawn.uptime_s) {
-        snprintf(buf, sizeof(buf), "Uptime %-7lu s   SPI %u MHz", (unsigned long)now.uptime_s, (unsigned)(150U / LCD_SPI_DIVISOR));
+    if (full_redraw || now.uptime_s != drawn.uptime_s || now.bl_level != drawn.bl_level) {
+        snprintf(buf, sizeof(buf), "Up %-6lu s  SPI %u MHz  BL %2u/%u ", (unsigned long)now.uptime_s, (unsigned)(150U / LCD_SPI_DIVISOR), now.bl_level, (unsigned)BACKLIGHT_LEVELS);
         text(MARGIN_X, y_uptime, font_small, buf, 0, 0, 200);
     }
 
@@ -191,9 +193,6 @@ static void draw_dynamic(void) {
 /*===========================================================================*/
 
 void keyboard_post_init_user(void) {
-    gpio_set_pin_output(LCD_BLK_PIN);
-    gpio_write_pin_high(LCD_BLK_PIN);
-
     font_big   = qp_load_font_mem(font_robotomono20);
     font_small = qp_load_font_mem(font_thintel15);
 
@@ -237,6 +236,7 @@ void housekeeping_task_user(void) {
     now.matrix_enabled = leyden_jar_is_enabled();
     leyden_jar_get_dac_threshold(&now.dac_threshold, 0);
     now.uptime_s = timer_read32() / 1000U;
+    now.bl_level = is_backlight_enabled() ? get_backlight_level() : 0;
 
     draw_dynamic(); /* draws only the fields that changed */
 }

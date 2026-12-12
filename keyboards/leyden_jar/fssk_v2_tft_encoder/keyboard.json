@@ -24,7 +24,8 @@
         "nkro": true,
         "rgblight": false,
         "encoder": true,
-        "quantum_painter": true
+        "quantum_painter": true,
+        "backlight": true
     },
     "matrix_pins": {
         "cols": [
@@ -859,5 +860,14 @@
                 "resolution": 4
             }
         ]
+    },
+    "backlight": {
+        "driver": "pwm",
+        "pin": "GP36",
+        "levels": 10,
+        "default": {
+            "on": true,
+            "brightness": 10
+        }
     }
 }

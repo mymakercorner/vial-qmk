@@ -97,7 +97,17 @@
 #define LCD_CS_PIN  GP33
 #define LCD_DC_PIN  GP34
 #define LCD_RST_PIN GP35
-#define LCD_BLK_PIN GP36 /* backlight, high = on; PWM-capable, driven as a plain GPIO here */
+/* LCD_BLK on GP36: QMK backlight feature (keyboard.json, pin GP36, PWM driver), so the
+   brightness has levels, BL_* keycodes, a Vial slider, is saved in EEPROM and goes off
+   while the host sleeps. GP36 is PWM slice 10, channel A (RP2350B: GPIO 32-47 = slices 8-11).
+   QMK fixes the RP PWM counter at 1 MHz; a 100-tick period gives 10 kHz with 100 duty
+   steps, enough for the lowest of 10 levels to stay on after QMK's CIE curve (a 25 kHz,
+   40-tick setting would turn level 1 off). On most modules BLK only drives a transistor,
+   but the backlight current itself (20-40 mA) is switched on the 3V3 reference rail at
+   this rate: check the matrix levels with backlight dimmed vs full once in a keyboard. */
+#define BACKLIGHT_PWM_DRIVER  PWMD10
+#define BACKLIGHT_PWM_CHANNEL RP2040_PWM_CHANNEL_A
+#define BACKLIGHT_PWM_PERIOD  100
 
 #define LCD_WIDTH    240
 #define LCD_HEIGHT   240
